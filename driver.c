@@ -1,19 +1,23 @@
-# include <stdio.h>
-# include <stdlib.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include "lexer.c"
 
 int main(int argc,char* argv[]){
+
 	char* outputfile="a.out";
-	char* inputfile;
+	char* inputfile=NULL;
 	char buffer[256];
 	int lexeronly;
 	int parseronly;
 	int codegenonly;
 	int asmgenonly;
+
 	if(argc<=1){
 		perror("no file passed");
 		return 1;
 	}
+
 	for (int i=0;i<argc;i++){
 		if (strcmp(argv[i],"-o")==0){
 			if (i+1>=argc){
@@ -22,8 +26,8 @@ int main(int argc,char* argv[]){
 			}else{
 				outputfile=argv[i+1];
 			}
-		}
-		if(argv[i][0]=='-'){
+		}else if(argv[i][0]=='-'){
+
 			if(strcmp(argv[i],"-lexer")==0){
 				lexeronly=1;
 			}else if(strcmp(argv[i],"-parser")==0){
@@ -36,13 +40,25 @@ int main(int argc,char* argv[]){
 				perror("the flag doesnt exist yet");
 				return 1;
 			}
+		}else{
+			inputfile=argv[i];
 		}
-		inputfile=argv[i];
 	}
-	
+	if (!inputfile){
+		perror("no input file ");
+		return 1;
+	}
+
+	FILE *inputfd=fopen(inputfile, "r");
+
+	if(lexeronly){
+		lexer(inputfd);
+	}
+
 	snprintf(buffer,sizeof(buffer), "gcc -E -P %s -o PREPROCESSED_FILE",inputfile);
 	
 	int err=system(buffer);
+
 	if (err== -1) {
         printf("Command execution failed.\n");
     }else{
